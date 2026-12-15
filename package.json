@@ -1,0 +1,46 @@
+{
+  "name": "@divweavers/mobile-handover-audit",
+  "version": "0.2.0",
+  "description": "Read-only CLI audit for Flutter, React Native, and Expo repository handover readiness, toolchain pinning, and keystore/environment hygiene.",
+  "type": "module",
+  "bin": {
+    "mobile-handover-audit": "./bin/cli.mjs"
+  },
+  "exports": {
+    ".": "./src/audit.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "CHANGELOG.md",
+    "LICENSE",
+    "README.md",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "pack:check": "npm pack --dry-run"
+  },
+  "keywords": [
+    "flutter",
+    "react-native",
+    "expo",
+    "mobile",
+    "handover",
+    "audit",
+    "cli"
+  ],
+  "author": "Shashank Sangule <hello@divweavers.com> (https://www.divweavers.com)",
+  "homepage": "https://www.divweavers.com/insights/how-to-prepare-a-mobile-codebase-for-a-developer-or-agency-handover",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shashank-sangule/mobile-handover-audit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/shashank-sangule/mobile-handover-audit/issues"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

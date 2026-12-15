@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: ${{ matrix.os }} / Node ${{ matrix.node-version }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        # engines.node declares >=20.0.0 for broad compatibility.
+        # Note: Node.js 20 reached upstream EOL in April 2026; 22 and 24 are tested
+        # as actively maintained LTS runtimes.
+        node-version: [20, 22, 24]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Print runtime version
+        run: node -v
+
+      - name: Run unit, security, and read-only regression tests
+        run: node --test tests/*.test.mjs
+
+      - name: Verify CLI help and version parity
+        shell: bash
+        run: |
+          node ./bin/cli.mjs --help | grep -q "Handover-readiness aid only"
+          CLI_VER="$(node ./bin/cli.mjs --version)"
+          PKG_VER="$(node -e "console.log(JSON.parse(require('fs').readFileSync('package.json','utf8')).version)")"
+          echo "CLI version output: $CLI_VER"
+          test "$CLI_VER" = "@divweavers/mobile-handover-audit $PKG_VER"
+
+      - name: Run representative synthetic fixture audits
+        shell: bash
+        run: |
+          TMP_ROOT="$(node -e "console.log(require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'mha-ci-')))")"
+          trap 'rm -rf "$TMP_ROOT"' EXIT
+
+          mkdir -p "$TMP_ROOT/clean-flutter"
+          cat << 'EOF' > "$TMP_ROOT/clean-flutter/pubspec.yaml"
+          name: ci_clean_flutter
+          environment:
+            sdk: '>=3.4.0 <4.0.0'
+          EOF
+          echo "# lock" > "$TMP_ROOT/clean-flutter/pubspec.lock"
+          echo '{"flutter":"3.24.0"}' > "$TMP_ROOT/clean-flutter/.fvmrc"
+          echo "API_URL=https://example.invalid" > "$TMP_ROOT/clean-flutter/.env.example"
+          echo ".env" > "$TMP_ROOT/clean-flutter/.gitignore"
+          echo "Run fvm flutter run and configure .env.example keystore custody." > "$TMP_ROOT/clean-flutter/README.md"
+
+          node ./bin/cli.mjs --dir "$TMP_ROOT/clean-flutter" --strict --json > "$TMP_ROOT/flutter.json"
+          node -e "const r = JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); if (r.summary.fail !== 0 || r.summary.warn !== 0 || r.summary.unknown !== 0) process.exit(1);" "$TMP_ROOT/flutter.json"
+
+          mkdir -p "$TMP_ROOT/warn-rn"
+          echo '{"name":"ci-rn","dependencies":{"react-native":"0.76.0"}}' > "$TMP_ROOT/warn-rn/package.json"
+          echo "{}" > "$TMP_ROOT/warn-rn/package-lock.json"
+          echo ".env" > "$TMP_ROOT/warn-rn/.gitignore"
+          echo "API_KEY=SYNTHETIC_CI_CANARY_DO_NOT_LEAK" > "$TMP_ROOT/warn-rn/.env"
+          echo "Run npm install" > "$TMP_ROOT/warn-rn/README.md"
+
+          node ./bin/cli.mjs --dir "$TMP_ROOT/warn-rn" --json > "$TMP_ROOT/rn.json"
+          if grep -q "SYNTHETIC_CI_CANARY_DO_NOT_LEAK" "$TMP_ROOT/rn.json"; then
+            echo "Secret canary leaked into output"
+            exit 1
+          fi
+          set +e
+          node ./bin/cli.mjs --dir "$TMP_ROOT/warn-rn" --strict > /dev/null
+          STRICT_CODE=$?
+          set -e
+          test "$STRICT_CODE" -eq 1
+
+      - name: Inspect npm package archive contents
+        shell: bash
+        run: |
+          npm pack --dry-run --json > pack.json
+          node -e "
+            const data = JSON.parse(require('fs').readFileSync('pack.json', 'utf8'));
+            const paths = data[0].files.map((f) => f.path).sort();
+            console.log('Packed files:', paths);
+            const allowed = ['CHANGELOG.md', 'LICENSE', 'README.md', 'SECURITY.md', 'bin/cli.mjs', 'package.json', 'src/audit.mjs'];
+            if (JSON.stringify(paths) !== JSON.stringify(allowed)) {
+              console.error('Unexpected packed files:', paths);
+              process.exit(1);
+            }
+          "
+          rm -f pack.json

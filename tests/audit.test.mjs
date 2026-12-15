@@ -408,6 +408,8 @@ test("14. CLI prints help and version cleanly", () => {
 
   const pkg = JSON.parse(readFileSync(path.join(PROJECT_ROOT, "package.json"), "utf8"));
   assert.equal(pkg.version, TOOL_VERSION);
+  assert.equal(pkg.engines?.node, ">=22.0.0");
+  assert.equal(pkg.license, "MIT");
 });
 
 test("15. CLI enforces exit codes for pass, warn, --strict, fail, and invalid options", () => {

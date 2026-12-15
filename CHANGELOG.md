@@ -12,7 +12,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Monorepo discovery under `apps/*`, `packages/*`, `mobile/`, `app/`, and `client/`.
 - Expo `app.json` / `app.config.{js,ts}` check (`expo-config`) and CNG vs. committed native directory clarity check (`expo-workflow-clarity`).
 - Multi-dot `.env.*` filename detection (such as `.env.production.local`) while excluding `.env.example`, `.env.sample`, `.env.template`, and `.env.schema`.
-- Package `exports` entry (`"." -> "./src/audit.mjs"`), `SECURITY.md`, `CHANGELOG.md`, and cross-platform GitHub Actions CI workflow definition.
+- Package `exports` entry (`"." -> "./src/audit.mjs"`), `SECURITY.md`, `CHANGELOG.md`, and cross-platform GitHub Actions CI workflow definition (Linux, macOS, Windows on Node.js 22 and 24).
+
+### Changed
+- Raised `engines.node` to `>=22.0.0` and dropped Node.js 20 support (Node.js 20 reached upstream EOL in April 2026 and lacks cross-shell glob expansion for `node --test tests/*.test.mjs` in Windows shells).
 
 ### Fixed
 - Rejected `.gitignore` negation rules (`!.env`) and comment lines (`# .env`) from satisfying `gitignore-env`, while supporting root-anchored `/.env` rules.

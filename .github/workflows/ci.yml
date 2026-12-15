@@ -17,10 +17,10 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        # engines.node declares >=20.0.0 for broad compatibility.
-        # Note: Node.js 20 reached upstream EOL in April 2026; 22 and 24 are tested
-        # as actively maintained LTS runtimes.
-        node-version: [20, 22, 24]
+        # engines.node declares >=22.0.0: Node.js 20 reached upstream EOL in April 2026
+        # and does not expand glob arguments in `node --test tests/*.test.mjs` on Windows shells.
+        # Matrix tests actively maintained LTS runtimes (Node 22 and 24) across all three OSes.
+        node-version: [22, 24]
 
     steps:
       - name: Checkout repository

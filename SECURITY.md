@@ -15,7 +15,7 @@ By design, the CLI:
 
 ## Supported Runtime Guidance
 
-While `package.json` declares `engines.node >= 20.0.0` for broad environment compatibility, Node.js 20 reached upstream end-of-life in April 2026. Run this CLI on an actively maintained Node.js LTS runtime (**Node.js 22 or 24+**) to receive upstream runtime security updates.
+`package.json` requires `engines.node >= 22.0.0`. Node.js 20 reached upstream end-of-life in April 2026 and is unsupported. Run this CLI on an actively maintained Node.js LTS runtime (**Node.js 22 or 24+**) to receive upstream runtime security updates.
 
 ## Reporting a Vulnerability
 

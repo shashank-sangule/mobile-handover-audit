@@ -18,8 +18,8 @@ This utility checks repository structure statically without modifying files, run
 
 ## Requirements & Installation
 
-- **Node.js:** `>= 20.0.0` (zero external runtime dependencies).
-  - *Compatibility vs. Runtime Support:* `engines.node` allows `>= 20.0.0` so teams on older CI images can run the static CLI, while **Node.js 20 reached upstream end-of-life in April 2026**. Run on an actively supported LTS runtime (**Node.js 22 or 24+**) whenever possible.
+- **Node.js:** `>= 22.0.0` (zero external runtime dependencies; CI-verified on **Node.js 22 and 24** across Linux, macOS, and Windows).
+  - *Why Node.js 22+:* Node.js 20 reached upstream end-of-life in April 2026 (no longer receiving upstream security updates) and lacks cross-shell glob support for `node --test tests/*.test.mjs` in Windows shells.
 - **Availability Notice:** This package is **not published to the npm registry**. Do not rely on `npx @divweavers/mobile-handover-audit`; clone the GitHub repository or run it from a local checkout.
 
 Clone or copy the repository locally and run directly with Node.js:
